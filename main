@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Memory Game Pro</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#111;color:white}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,80px);
+    gap:10px;
+    justify-content:center;
+    margin-top:20px
+}
+.card{
+    width:80px;height:80px;
+    background:#444;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    cursor:pointer;
+    border-radius:8px
+}
+button{
+    padding:10px 15px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+    cursor:pointer
+}
+</style>
+</head>
+<body>
+
+<h1>🧠 Memory Game</h1>
+
+<button onclick="restartGame()">🔄 Restart</button>
+<button onclick="togglePause()">⏸ Pause</button>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const symbols = ["🍎","🍌","🍇","🍓","🍍","🥝","🍒","🍉"];
+
+let cards = [];
+let first=null, second=null;
+let lock=false;
+let paused=false;
+
+/* INIT GAME */
+function init(){
+    const grid=document.getElementById("grid");
+    grid.innerHTML="";
+
+    cards = [...symbols,...symbols].sort(()=>0.5-Math.random());
+
+    cards.forEach(symbol=>{
+        let div=document.createElement("div");
+        div.className="card";
+        div.dataset.value=symbol;
+
+        div.onclick=()=>{
+            if(lock || paused || div.innerText) return;
+
+            div.innerText=symbol;
+
+            if(!first){
+                first=div;
+            } else {
+                second=div;
+                lock=true;
+
+                if(first.dataset.value!==second.dataset.value){
+                    setTimeout(()=>{
+                        first.innerText="";
+                        second.innerText="";
+                        first=second=null;
+                        lock=false;
+                    },800);
+                } else {
+                    first=second=null;
+                    lock=false;
+                }
+            }
+        };
+
+        grid.appendChild(div);
+    });
+
+    previewBoard();
+}
+
+/* PREVIEW FEATURE */
+function previewBoard(){
+    lock=true;
+
+    document.querySelectorAll(".card").forEach(card=>{
+        card.innerText=card.dataset.value;
+    });
+
+    setTimeout(()=>{
+        document.querySelectorAll(".card").forEach(card=>{
+            card.innerText="";
+        });
+        lock=false;
+    },2000); // 2 seconds preview
+}
+
+/* RESTART */
+function restartGame(){
+    first=second=null;
+    lock=false;
+    paused=false;
+    document.querySelector("button[onclick='togglePause()']").innerText="⏸ Pause";
+    init();
+}
+
+/* PAUSE */
+function togglePause(){
+    paused=!paused;
+
+    const btn=document.querySelector("button[onclick='togglePause()']");
+    btn.innerText = paused ? "▶ Resume" : "⏸ Pause";
+
+    if(paused){
+        // hide cards while paused
+        document.querySelectorAll(".card").forEach(c=>{
+            if(!c.innerText) c.innerText="❓";
+        });
+    } else {
+        document.querySelectorAll(".card").forEach(c=>{
+            if(c.innerText==="❓") c.innerText="";
+        });
+    }
+}
+
+/* START GAME */
+init();
+</script>
+
+</body>
+</html>
